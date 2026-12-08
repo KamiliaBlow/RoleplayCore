@@ -79,7 +79,6 @@
 #include "VMapManager.h"
 #include "Vehicle.h"
 #include "World.h"
-#include "advstd.h"
 #include <G3D/g3dmath.h>
 #include <sstream>
 #include <Config.h>
@@ -1540,7 +1539,7 @@ void ObjectMgr::LoadEquipmentTemplates()
                 continue;
             }
 
-            if (!advstd::ranges::contains(InventoryTypesEquipable, dbcItem->InventoryType))
+            if (!std::ranges::contains(InventoryTypesEquipable, dbcItem->InventoryType))
             {
                 TC_LOG_ERROR("sql.sql", "Item (ID={}) in creature_equip_template.ItemID{} for CreatureID = {} and ID = {} is not equipable in a hand, forced to 0.",
                     equipmentInfo.Items[i].ItemId, i + 1, entry, id);
@@ -4317,7 +4316,7 @@ void ObjectMgr::LoadPlayerInfo()
                 }
 
                 if (auto const& playerInfo = Trinity::Containers::MapGetValuePtr(_playerInfo, { Races(current_race), Classes(current_class) }))
-                    playerInfo->action.push_back(PlayerCreateInfoAction(fields[2].GetUInt16(), fields[3].GetUInt32(), fields[4].GetUInt16()));
+                    playerInfo->action.push_back(PlayerCreateInfoAction(fields[2].GetUInt16(), fields[3].GetUInt64(), fields[4].GetUInt16()));
 
                 ++count;
             }
@@ -4535,6 +4534,14 @@ void ObjectMgr::GetPlayerLevelInfo(uint32 race, uint32 class_, uint8 level, Play
         BuildPlayerLevelInfo(race, class_, level, info);
 }
 
+std::span<uint32 const> ObjectMgr::GetGameObjectQuestItemList(uint32 id) const
+{
+    if (std::vector<uint32> const* items = Trinity::Containers::MapGetValuePtr(_gameObjectQuestItemStore, id))
+        return *items;
+
+    return {};
+}
+
 void ObjectMgr::BuildPlayerLevelInfo(uint8 race, uint8 _class, uint8 level, PlayerLevelInfo* info) const
 {
     // base data (last known level)
@@ -4603,21 +4610,24 @@ void ObjectMgr::BuildPlayerLevelInfo(uint8 race, uint8 _class, uint8 level, Play
     }
 }
 
-std::vector<uint32> const* ObjectMgr::GetCreatureQuestItemList(uint32 creatureEntry, Difficulty difficulty) const
+std::span<uint32 const> ObjectMgr::GetCreatureQuestItemList(uint32 creatureEntry, Difficulty difficulty) const
 {
     if (std::vector<uint32> const* items = Trinity::Containers::MapGetValuePtr(_creatureQuestItemStore, { creatureEntry, difficulty }))
-        return items;
+        return *items;
 
     // If there is no data for the difficulty, try to get data for the fallback difficulty
     if (DifficultyEntry const* difficultyEntry = sDifficultyStore.LookupEntry(difficulty))
         return GetCreatureQuestItemList(creatureEntry, Difficulty(difficultyEntry->FallbackDifficultyID));
 
-    return nullptr;
+    return {};
 }
 
-std::vector<int32> const* ObjectMgr::GetCreatureQuestCurrencyList(uint32 creatureId) const
+std::span<int32 const> ObjectMgr::GetCreatureQuestCurrencyList(uint32 creatureId) const
 {
-    return Trinity::Containers::MapGetValuePtr(_creatureQuestCurrenciesStore, creatureId);
+    if (std::vector<int32> const* currencies = Trinity::Containers::MapGetValuePtr(_creatureQuestCurrenciesStore, creatureId))
+        return *currencies;
+
+    return {};
 }
 
 void ObjectMgr::LoadQuests()
@@ -11318,7 +11328,7 @@ void ObjectMgr::LoadCreatureStaticFlagsOverride()
         // DIFFICULTY_NONE is always a valid fallback
         if (difficultyId != DIFFICULTY_NONE)
         {
-            if (!advstd::ranges::contains(creatureData->spawnDifficulties, difficultyId))
+            if (!std::ranges::contains(creatureData->spawnDifficulties, difficultyId))
             {
                 TC_LOG_ERROR("sql.sql", "Table `creature_static_flags_override` has data for a creature that is not available for the specified DifficultyId (SpawnId: {}, DifficultyId: {}), skipped", spawnId, difficultyId);
                 continue;
@@ -12077,7 +12087,7 @@ SpawnTrackingTemplateData const* ObjectMgr::GetSpawnTrackingData(uint32 spawnTra
 bool ObjectMgr::IsQuestObjectiveForSpawnTracking(uint32 spawnTrackingId, uint32 questObjectiveId) const
 {
     if (std::vector<QuestObjective const*> const* questObjectiveList = Trinity::Containers::MapGetValuePtr(_spawnTrackingQuestObjectiveStore, spawnTrackingId))
-        return advstd::ranges::contains(*questObjectiveList, questObjectiveId, &QuestObjective::ID);
+        return std::ranges::contains(*questObjectiveList, questObjectiveId, &QuestObjective::ID);
 
     return false;
 }
