@@ -59,7 +59,7 @@ public:
         Node* tail = _tail.load(std::memory_order_relaxed);
         Node* next = tail->Next.load(std::memory_order_acquire);
         if (!next)
-            return false;
+            return nullptr;
 
         T* result = next->Data;
         _tail.store(next, std::memory_order_release);

@@ -289,12 +289,10 @@ enum DemonHunterSpells
     SPELL_DH_VOIDGLARE_BOON_ENERGIZE               = 1241922,
     SPELL_DH_VOIDGLARE_BOON_TALENT                 = 1240202,
     SPELL_DH_VOIDSTEP                              = 1223157,
-    SPELL_DH_VOID_METAMORPHOSIS_BUFF               = 1217607,
     SPELL_DH_VOID_RAY_DAMAGE                       = 1213649,
     SPELL_DH_WAVE_OF_DEBILITATION_TALENT           = 452403,
     SPELL_DH_WAVE_OF_DEBILITATION_SLOW             = 453263,
-    SPELL_DH_WINGS_OF_WRATH                        = 1266493
-};
+    SPELL_DH_WINGS_OF_WRATH                        = 1266493,
 
     SPELL_DH_BALANCED_BLADES                       = 201470,
     SPELL_DH_REAP_FURY                             = 1261679,
@@ -311,14 +309,12 @@ enum DemonHunterSpells
     SPELL_DH_ENTROPY                               = 1261684,
     SPELL_DH_HUNGERING_SLASH_PASSIVE               = 1239519,
     SPELL_DH_HUNGERING_SLASH_OVERRIDE              = 1239525,
-    SPELL_DH_HUNGERING_SLASH                       = 1239123,
     SPELL_DH_HUNGERING_SLASH_VOIDSTEP              = 1223157,
     SPELL_DH_THE_HUNT_DAMAGE                       = 1246169,
     SPELL_DH_VOIDSTEP_DAMAGE                       = 1239526,
     SPELL_DH_VENGEFUL_RETREAT_DAMAGE               = 198813,
     SPELL_DH_EMPTINESS_PASSIVE                     = 1242492,
     SPELL_DH_EMPTINESS_BUFF                        = 1242504,
-    SPELL_DH_SOUL_IMMOLATION                       = 1241937,
     SPELL_DH_SPONTANEOUS_IMMOLATION                = 1246556,
     SPELL_DH_VOIDFALL_STACK                        = 1256301,
     SPELL_DH_VOIDFALL_METEOR_VENGEANCE             = 1256303,
