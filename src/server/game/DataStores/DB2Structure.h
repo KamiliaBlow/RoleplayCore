@@ -519,6 +519,7 @@ struct AreaTableEntry
     uint16 UwAmbience;
     uint16 ZoneMusic;
     uint16 UwZoneMusic;
+    int8 ExplorationLevel;
     uint16 IntroSound;
     uint32 UwIntroSound;
     uint8 FactionGroupMask;
@@ -1001,6 +1002,7 @@ struct Cfg_RegionsEntry
 {
     uint32 ID;
     char const* Tag;
+    LocalizedString Name;
     uint16 RegionID;
     uint32 Raidorigin;                                              // Date of first raid reset, all other resets are calculated as this date plus interval
     uint8 RegionGroupMask;
@@ -1058,6 +1060,7 @@ struct CharacterLoadoutEntry
     int8 ChrClassID;
     int32 Purpose;
     uint8 ItemContext;
+    int32 Unknown1217;
     Trinity::RaceMask<int32, 2> RaceMask;
 
     bool IsForNewCharacter() const { return Purpose == 9; }
@@ -1552,6 +1555,8 @@ struct CraftingReagentQualityEntry
 //struct CreatureDifficultyEntry
 //{
 //    uint32 ID;
+//    int32 LevelMin;
+//    int32 LevelMax;
 //    int32 LevelDeltaMin;
 //    int32 LevelDeltaMax;
 //    uint16 FactionID;
@@ -1950,6 +1955,7 @@ struct CurrencyTypesEntry
     uint32 RechargingAmountPerCycle;
     uint32 RechargingCycleDurationMS;
     float AccountTransferPercentage;
+    int32 MaxQtyCurveID;
     uint8 OrderIndex;
     float RecraftReagentCountPercentage;
     uint8 OrderSource;
@@ -2219,6 +2225,7 @@ struct FactionEntry
     uint16 ParagonFactionID;
     int32 RenownFactionID;
     int32 RenownCurrencyID;
+    int32 RenownThresholdCurveID;
     std::array<int16, 4> ReputationClassMask;
     std::array<uint16, 4> ReputationFlags;
     std::array<int32, 4> ReputationBase;
@@ -2625,6 +2632,7 @@ struct GlobalCurveEntry
     uint32 ID;
     int32 CurveID;
     int32 Type;
+    int32 Subtype;
 };
 
 struct GlobalStringsEntry
@@ -2816,12 +2824,13 @@ struct ItemEntry
     uint8 Material;
     int8 InventoryType;
     uint8 SheatheType;
+    int32 ItemPetFoodID;
     int8 SoundOverrideSubclassID;
     int32 IconFileDataID;
     uint32 ItemGroupSoundsID;
     int32 ContentTuningID;
     int32 ModifiedCraftingReagentItemID;
-    uint8 Unknown1200;
+    uint8 AmmoType;
     int32 CraftingQualityID;
     int32 ItemSquishEraID;
     float RecraftReagentCountPercentage;
@@ -3271,6 +3280,7 @@ struct ItemSparseEntry
     int8 RequiredLevel;
     int8 InventoryType;
     int8 OverallQualityID;
+    uint8 AmmoType;
 };
 
 struct ItemSpecEntry
@@ -3535,6 +3545,7 @@ struct MapEntry
     int16 WindSettingsID;
     int32 ZmpFileDataID;
     int32 WdtFileDataID;
+    int32 OceanLiquidTypeID;
     int32 NavigationMaxDistance;
     int32 PreloadFileDataID;
     std::array<int32, 3> Flags;
@@ -3833,6 +3844,7 @@ struct NameGenEntry
     char const* Name;
     int8 RaceID;
     int8 Sex;
+    uint8 NameType;
 };
 
 struct NamesProfanityEntry
@@ -4202,6 +4214,19 @@ struct PowerDisplayEntry
     uint8 Red;
     uint8 Green;
     uint8 Blue;
+};
+
+struct PlayerExpectedStatEntry
+{
+    uint32 ID;
+    int32 Level;
+    int32 ClassID;
+    int32 ContentSetID;
+    int32 BaseMana;
+    int32 HPPerStamina;
+    int32 BaseItemLevel;
+    float CritPerAgility;
+    float SpellCritPerIntellect;
 };
 
 struct PowerTypeEntry
@@ -4590,6 +4615,7 @@ struct SkillLineAbilityEntry
     int16 UniqueBit;
     int16 TradeSkillCategoryID;
     int16 SkillupSkillLineID;
+    std::array<int32, 2> CharacterPoints;
     Trinity::RaceMask<int32, 2> RaceMask;
 
     SkillLineAbilityAcquireMethod GetAcquireMethod() const { return static_cast<SkillLineAbilityAcquireMethod>(AcquireMethod); }
@@ -4845,6 +4871,7 @@ struct SpellDurationEntry
 {
     uint32 ID;
     int32 Duration;
+    int32 DurationPerLevel;
     int32 MaxDuration;
     int32 DurationPerResource;
 };
@@ -5466,6 +5493,7 @@ struct TraitCurrencyEntry
     int32 Icon;
     int32 PlayerDataElementAccountID;
     int32 PlayerDataElementCharacterID;
+    int32 SourcedMax;
 
     TraitCurrencyType GetType() const { return static_cast<TraitCurrencyType>(Type); }
 };
@@ -5480,6 +5508,7 @@ struct TraitCurrencySourceEntry
     int32 AchievementID;
     int32 PlayerLevel;
     int32 TraitNodeEntryID;
+    int32 SuperDistrictSetID;
     int32 OrderIndex;
 };
 
@@ -5621,6 +5650,7 @@ struct TraitSystemEntry
     int32 TraitChangeSpell;
     int32 ItemID;
     int32 VariationType;
+    int32 SpecializationID;
 
     TraitSystemVariationType GetVariationType() const { return static_cast<TraitSystemVariationType>(VariationType); }
 };

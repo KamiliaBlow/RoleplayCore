@@ -1179,14 +1179,12 @@ void Roleplay::SaveNpcCreatureTemplateToDb(CreatureTemplate& cTemplate)
     for (SessionMap::const_iterator iter = smap.begin(); iter != smap.end(); ++iter)
     {
         TC_LOG_DEBUG("roleplay", "ROLEPLAY: Sending query packet for creatureTemplate '%s' to '%s'.", cTemplate.Name.c_str(), iter->second->GetPlayer()->GetName().c_str());
-        if (sWorld->getBoolConfig(CONFIG_CACHE_DATA_QUERIES)) {
-            iter->second->SendPacket(&cTemplate.QueryData[static_cast<uint32>(iter->second->GetSessionDbLocaleIndex())]);
-        }
+        WorldPackets::Query::QueryCreatureResponse response;
+        if (sWorld->getBoolConfig(CONFIG_CACHE_DATA_QUERIES))
+            response.Results.emplace_back(cTemplate.Entry, cTemplate.GetCachedQueryData(iter->second->GetSessionDbLocaleIndex()));
         else
-        {
-            WorldPacket response = cTemplate.BuildQueryData(iter->second->GetSessionDbLocaleIndex(), DIFFICULTY_NONE);
-            iter->second->SendPacket(&response);
-        }
+            response.Results.emplace_back(cTemplate.Entry, cTemplate.BuildQueryData(iter->second->GetSessionDbLocaleIndex(), DIFFICULTY_NONE));
+        iter->second->SendPacket(response.Write());
     }
 }
 

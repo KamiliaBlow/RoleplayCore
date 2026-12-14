@@ -3349,7 +3349,7 @@ int32 Unit::GetTotalSpellPowerValue(SpellSchoolMask mask, bool heal) const
                 else
                 {
                     if (IsPet())
-                        return ownerPlayer->m_activePlayerData->PetSpellPower;
+                        return ownerPlayer->m_unitData->PetSpellPower;
                     else if (IsGuardian())
                         return ((Guardian*)this)->GetBonusDamage();
                 }

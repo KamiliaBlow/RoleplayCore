@@ -67,6 +67,7 @@ namespace WorldPackets
             bool UseNPE           = false;
             bool HardcoreSelfFound = false;
             std::string Name;
+            std::string Surname;
 
             /// Server side data
             uint8 CharCount  = 0;
@@ -75,6 +76,7 @@ namespace WorldPackets
         struct CharacterRenameInfo
         {
             std::string NewName;
+            std::string NewSurname;
             ObjectGuid Guid;
         };
 
@@ -83,6 +85,7 @@ namespace WorldPackets
             ObjectGuid CharGUID;
             uint8 SexID             = GENDER_NONE;
             std::string CharName;
+            std::string Surname;
             Array<ChrCustomizationChoice, 250> Customizations;
         };
 
@@ -94,6 +97,7 @@ namespace WorldPackets
             ObjectGuid Guid;
             bool FactionChange      = false;
             std::string Name;
+            std::string Surname;
             Array<ChrCustomizationChoice, 250> Customizations;
         };
 
@@ -248,6 +252,7 @@ namespace WorldPackets
                 uint32 VirtualRealmAddress = 0;
                 uint64 GuildClubMemberID = 0; ///< same as bgs.protocol.club.v1.MemberId.unique_id, guessed basing on SMSG_QUERY_PLAYER_NAME_RESPONSE (that one is known)
                 std::string Name;
+                std::string Surname;
                 uint16 ListPosition      = 0; ///< Order of the characters in list
                 uint8 RaceID             = 0;
                 uint8 ClassID            = 0;
@@ -293,6 +298,7 @@ namespace WorldPackets
                 std::array<VisualItemInfo, 19> VisualItems = { };
                 CustomTabardInfo PersonalTabard;
                 uint32 RealmQueue = 0;
+                int32 SuperDistrictID = 0;
                 bool RealmInfoFound = false;
                 bool IsRealmOffline = false;
             };
@@ -381,6 +387,9 @@ namespace WorldPackets
             bool IsRestrictedTrial                = false;
             bool IsAccountLapsedPlayer            = false;
             bool ForceCharacterListSort           = false;
+            bool SDModelsEnabled                  = false;
+            bool IsPreferredLocality              = false; ///< If false and client is configured to use superdistricts (hardcoded depending on client flavor), requests last played char on character creation (auto realm switch?)
+            bool ShowSubscriptionInterstitial     = false;
 
             int32 MaxCharacterLevel     = 1;
             Optional<uint32> ClassDisableMask;
@@ -402,6 +411,7 @@ namespace WorldPackets
 
             uint32 SequenceIndex = 0;
             std::string Name;
+            std::string Surname;
         };
 
         class CheckCharacterNameAvailabilityResult final : public ServerPacket
@@ -494,6 +504,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             std::string Name;
+            std::string_view Surname;
             uint32 Result = 0;
             Optional<ObjectGuid> Guid;
         };
@@ -527,6 +538,7 @@ namespace WorldPackets
 
             ObjectGuid CharGUID;
             std::string CharName;
+            std::string_view Surname;
             uint8 SexID = 0;
             Array<ChrCustomizationChoice, 250> const& Customizations;
         };
@@ -570,6 +582,7 @@ namespace WorldPackets
             uint8 SexID             = 0;
             uint8 RaceID            = RACE_NONE;
             Array<ChrCustomizationChoice, 250> const* Customizations = nullptr;
+            std::string_view Surname;
         };
 
         class CharFactionChangeResult final : public ServerPacket
@@ -603,6 +616,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             std::string Name;
+            std::string_view Surname;
             bool Success = false;
         };
 
@@ -634,6 +648,7 @@ namespace WorldPackets
              * @var int32 ClientToken
              */
             std::shared_ptr<CharacterUndeleteInfo> UndeleteInfo;
+            bool ShouldLoadData = false;
         };
 
         class UndeleteCharacterResponse final : public ServerPacket
@@ -693,6 +708,7 @@ namespace WorldPackets
             int32 MapID = -1;
             TaggedPosition<Position::XYZO> Pos;
             uint32 Reason = 0;
+            uint32 ServerID = 0;
         };
 
         enum class LoginFailureReason : uint8
@@ -982,6 +998,7 @@ namespace WorldPackets
 
             ObjectGuid Player;
             DeclinedName DeclinedNames;
+            DeclinedName DeclinedSurname;
         };
 
         class SetPlayerDeclinedNamesResult final : public ServerPacket
