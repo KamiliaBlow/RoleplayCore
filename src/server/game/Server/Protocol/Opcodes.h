@@ -1713,7 +1713,7 @@ enum OpcodeServer : uint32
     SMSG_HOUSING_DECOR_SET_BATTLE_PET_RESPONSE                      = 0x570001,
     SMSG_HOUSING_DECOR_SET_EDIT_MODE_RESPONSE                       = 0x570000,
     SMSG_HOUSING_DECOR_SYSTEM_SET_DYE_SLOTS_RESPONSE                = 0x570009,
-    SMSG_HOUSING_EXPORT_HOUSE_RESPONSE                              = 0x630001,
+    SMSG_HOUSING_EXPORT_HOUSE_RESPONSE                              = 0x5B0003,
     SMSG_HOUSING_FIRST_TIME_DECOR_ACQUISITION                       = 0x57000B,
     SMSG_HOUSING_FIXTURE_CREATE_BASIC_HOUSE_RESPONSE                = 0x580001,
     SMSG_HOUSING_FIXTURE_CREATE_FIXTURE_RESPONSE                    = 0x580006,
@@ -1725,7 +1725,7 @@ enum OpcodeServer : uint32
     SMSG_HOUSING_FIXTURE_SET_HOUSE_TYPE_RESPONSE                    = 0x580004,
     SMSG_HOUSING_GET_CURRENT_HOUSE_INFO_RESPONSE                    = 0x5B0001,
     SMSG_HOUSING_GET_PLAYER_PERMISSIONS_RESPONSE                    = 0x5B0004,
-    SMSG_HOUSING_HOUSE_BUDGETS_UPDATE                               = 0x630000,
+    SMSG_HOUSING_HOUSE_BUDGETS_UPDATE                               = 0x640000,
     SMSG_HOUSING_HOUSE_STATUS_RESPONSE                              = 0x5B0000,
     SMSG_HOUSING_PHOTO_SHARING_AUTHORIZATION_CLEARED_RESULT         = 0x47038B,
     SMSG_HOUSING_PHOTO_SHARING_AUTHORIZATION_RESULT                 = 0x47038A,
@@ -2554,7 +2554,7 @@ enum OpcodeServer : uint32
     SMSG_ARENA_TEAM_STATS                                           = UNKNOWN_OPCODE,
 };
 
-inline constexpr std::size_t NUM_SMSG_OPCODES = 1691;
+inline constexpr std::size_t NUM_SMSG_OPCODES = 1689;
 
 inline constexpr std::ptrdiff_t GetOpcodeArrayIndex(OpcodeServer opcode)
 {
@@ -2582,7 +2582,6 @@ inline constexpr std::ptrdiff_t GetOpcodeArrayIndex(OpcodeServer opcode)
         case 0x60: return idInGroup < 130 ? idInGroup + 1334 : -1;
         case 0x61: return idInGroup <   6 ? idInGroup + 1464 : -1;
         case 0x62: return idInGroup <  20 ? idInGroup + 1470 : -1;
-        case 0x63: return idInGroup <   2 ? idInGroup + 1689 : -1;
         case 0x64: return idInGroup <   1 ? idInGroup + 1490 : -1;
         case 0x65: return idInGroup <   8 ? idInGroup + 1491 : -1;
         case 0x66: return idInGroup <  52 ? idInGroup + 1499 : -1;

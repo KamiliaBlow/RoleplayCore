@@ -48,7 +48,6 @@ void HousingDecorPlace::Read()
 {
     _worldPacket >> DecorGuid;
     _worldPacket >> Position;
-    _worldPacket >> Rotation;
     for (float& component : Quaternion)
         _worldPacket >> component;
     _worldPacket >> Scale;
@@ -62,7 +61,6 @@ void HousingDecorMove::Read()
 {
     _worldPacket >> DecorGuid;
     _worldPacket >> Position;
-    _worldPacket >> Rotation;
     for (float& component : Quaternion)
         _worldPacket >> component;
     _worldPacket >> Scale;

@@ -865,6 +865,17 @@ static ObjectGuid DecorStackParentFrom(ObjectGuid attachParentGuid)
     return ObjectGuid::Empty;
 }
 
+// The client sends the rotation as a ready quaternion - the same one it renders the preview with.
+// Normalized because the packet is client input: a zero quaternion must not reach the stored decor.
+static QuaternionData DecorRotationFromPacket(std::array<float, 4> const& quaternion)
+{
+    float x = quaternion[0], y = quaternion[1], z = quaternion[2], w = quaternion[3];
+    float length = std::sqrt(x * x + y * y + z * z + w * w);
+    if (length > 0.0f)
+        return QuaternionData(x / length, y / length, z / length, w / length);
+    return QuaternionData(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
 void WorldSession::HandleHousingDecorPlace(WorldPackets::Housing::HousingDecorPlace const& housingDecorPlace)
 {
     Player* player = GetPlayer();
@@ -917,18 +928,7 @@ void WorldSession::HandleHousingDecorPlace(WorldPackets::Housing::HousingDecorPl
         }
     }
 
-    // Client sends Euler angles (via TaggedPosition<XYZ> Rotation) - convert to quaternion
-    float yaw = housingDecorPlace.Rotation.Pos.GetPositionX();
-    float pitch = housingDecorPlace.Rotation.Pos.GetPositionY();
-    float roll = housingDecorPlace.Rotation.Pos.GetPositionZ();
-    float halfYaw = yaw * 0.5f, halfPitch = pitch * 0.5f, halfRoll = roll * 0.5f;
-    float cy = std::cos(halfYaw), sy = std::sin(halfYaw);
-    float cp = std::cos(halfPitch), sp = std::sin(halfPitch);
-    float cr = std::cos(halfRoll), sr = std::sin(halfRoll);
-    float rotW = cy * cp * cr + sy * sp * sr;
-    float rotX = cy * cp * sr - sy * sp * cr;
-    float rotY = sy * cp * sr + cy * sp * cr;
-    float rotZ = sy * cp * cr - cy * sp * sr;
+    QuaternionData const rotation = DecorRotationFromPacket(housingDecorPlace.Quaternion);
 
     float posX = housingDecorPlace.Position.Pos.GetPositionX();
     float posY = housingDecorPlace.Position.Pos.GetPositionY();
@@ -957,7 +957,7 @@ void WorldSession::HandleHousingDecorPlace(WorldPackets::Housing::HousingDecorPl
     }
 
     HousingResult result = housing->PlaceDecorWithGuid(housingDecorPlace.DecorGuid, decorEntryId,
-        posX, posY, posZ, rotX, rotY, rotZ, rotW, roomGuid, housingDecorPlace.Scale,
+        posX, posY, posZ, rotation.x, rotation.y, rotation.z, rotation.w, roomGuid, housingDecorPlace.Scale,
         DecorStackParentFrom(housingDecorPlace.AttachParentGuid));
 
     // Response must precede the MeshObject CREATE or the preview snaps to camera.
@@ -1021,18 +1021,7 @@ void WorldSession::HandleHousingDecorMove(WorldPackets::Housing::HousingDecorMov
         return;
     }
 
-    // Client sends Euler angles (via TaggedPosition<XYZ> Rotation) - convert to quaternion
-    float yaw = housingDecorMove.Rotation.Pos.GetPositionX();
-    float pitch = housingDecorMove.Rotation.Pos.GetPositionY();
-    float roll = housingDecorMove.Rotation.Pos.GetPositionZ();
-    float halfYaw = yaw * 0.5f, halfPitch = pitch * 0.5f, halfRoll = roll * 0.5f;
-    float cy = std::cos(halfYaw), sy = std::sin(halfYaw);
-    float cp = std::cos(halfPitch), sp = std::sin(halfPitch);
-    float cr = std::cos(halfRoll), sr = std::sin(halfRoll);
-    float rotW = cy * cp * cr + sy * sp * sr;
-    float rotX = cy * cp * sr - sy * sp * cr;
-    float rotY = sy * cp * sr + cy * sp * cr;
-    float rotZ = sy * cp * cr - cy * sp * sr;
+    QuaternionData const rotation = DecorRotationFromPacket(housingDecorMove.Quaternion);
 
     float posX = housingDecorMove.Position.Pos.GetPositionX();
     float posY = housingDecorMove.Position.Pos.GetPositionY();
@@ -1046,7 +1035,7 @@ void WorldSession::HandleHousingDecorMove(WorldPackets::Housing::HousingDecorMov
 
     std::vector<ObjectGuid> movedChildren;
     HousingResult result = housing->MoveDecor(housingDecorMove.DecorGuid,
-        posX, posY, posZ, rotX, rotY, rotZ, rotW, scale,
+        posX, posY, posZ, rotation.x, rotation.y, rotation.z, rotation.w, scale,
         DecorStackParentFrom(housingDecorMove.AttachParentGuid), &movedChildren);
 
     // A changed AttachParentGuid (including a broken stack link) must re-anchor the object before
@@ -1063,10 +1052,9 @@ void WorldSession::HandleHousingDecorMove(WorldPackets::Housing::HousingDecorMov
     if (result == HOUSING_RESULT_SUCCESS)
     {
         Position newPos(posX, posY, posZ);
-        QuaternionData newRot(rotX, rotY, rotZ, rotW);
         if (HousingMap* housingMap = dynamic_cast<HousingMap*>(player->GetMap()))
         {
-            housingMap->UpdateDecorPosition(housing->GetPlotIndex(), housingDecorMove.DecorGuid, newPos, newRot, scale);
+            housingMap->UpdateDecorPosition(housing->GetPlotIndex(), housingDecorMove.DecorGuid, newPos, rotation, scale);
             for (ObjectGuid childGuid : movedChildren)
                 if (Housing::PlacedDecor const* child = housing->GetPlacedDecor(childGuid))
                     housingMap->UpdateDecorPosition(housing->GetPlotIndex(), childGuid,
@@ -1076,7 +1064,7 @@ void WorldSession::HandleHousingDecorMove(WorldPackets::Housing::HousingDecorMov
         }
         else if (HouseInteriorMap* interiorMap = dynamic_cast<HouseInteriorMap*>(player->GetMap()))
         {
-            interiorMap->UpdateDecorPosition(housingDecorMove.DecorGuid, newPos, newRot, scale);
+            interiorMap->UpdateDecorPosition(housingDecorMove.DecorGuid, newPos, rotation, scale);
             for (ObjectGuid childGuid : movedChildren)
                 if (Housing::PlacedDecor const* child = housing->GetPlacedDecor(childGuid))
                     interiorMap->UpdateDecorPosition(childGuid,

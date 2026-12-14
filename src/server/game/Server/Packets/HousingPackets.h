@@ -139,7 +139,6 @@ namespace WorldPackets::Housing
 
         ObjectGuid DecorGuid;
         TaggedPosition<Position::XYZ> Position;
-        TaggedPosition<Position::XYZ> Rotation;
         std::array<float, 4> Quaternion = { };
         float Scale = 1.0f;
         ObjectGuid AttachParentGuid;
@@ -157,7 +156,6 @@ namespace WorldPackets::Housing
 
         ObjectGuid DecorGuid;
         TaggedPosition<Position::XYZ> Position;
-        TaggedPosition<Position::XYZ> Rotation;
         std::array<float, 4> Quaternion = { };
         float Scale = 1.0f;
         ObjectGuid AttachParentGuid;
