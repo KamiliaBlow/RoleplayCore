@@ -15775,10 +15775,11 @@ void Player::AddQuestAndCheckCompletion(Quest const* quest, Object* questGiver)
             Item* item = static_cast<Item*>(questGiver);
             sScriptMgr->OnQuestAccept(this, item, quest);
 
-            // There are two cases where the source item is not destroyed when the quest is accepted:
+            // There are three cases where the source item is not destroyed when the quest is accepted:
+            // - It is flagged ITEM_FLAG3_DONT_DESTROY_ON_QUEST_ACCEPT
             // - It is required to finish the quest, and is an unique item
             // - It is the same item present in the source item field (item that would be given on quest accept)
-            bool destroyItem = true;
+            bool destroyItem = !item->GetTemplate()->HasFlag(ITEM_FLAG3_DONT_DESTROY_ON_QUEST_ACCEPT);
 
             for (QuestObjective const& obj : quest->GetObjectives())
             {
@@ -26268,7 +26269,7 @@ void Player::ReportedAfkBy(Player* reporter)
     reporter->SendDirectMessage(reportAfkResult.Write());
 }
 
-uint8 Player::GetStartLevel(uint8 race, uint8 playerClass, Optional<int32> characterTemplateId) const
+uint8 Player::GetStartLevel(uint8 race, uint8 playerClass, int32 characterTemplateId) const
 {
     uint8 startLevel = sWorld->getIntConfig(CONFIG_START_PLAYER_LEVEL);
     if (sChrRacesStore.AssertEntry(race)->GetFlags().HasFlag(ChrRacesFlag::IsAlliedRace) || race == RACE_DRACTHYR_ALLIANCE || race == RACE_DRACTHYR_HORDE)
@@ -26288,7 +26289,7 @@ uint8 Player::GetStartLevel(uint8 race, uint8 playerClass, Optional<int32> chara
     {
         if (m_session->HasPermission(rbac::RBAC_PERM_USE_CHARACTER_TEMPLATES))
         {
-            if (CharacterTemplate const* charTemplate = sCharacterTemplateDataStore->GetCharacterTemplate(*characterTemplateId))
+            if (CharacterTemplate const* charTemplate = sCharacterTemplateDataStore->GetCharacterTemplate(characterTemplateId))
                 startLevel = std::max(charTemplate->Level, startLevel);
         }
         else
