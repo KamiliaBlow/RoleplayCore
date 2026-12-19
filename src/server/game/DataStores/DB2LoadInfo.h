@@ -402,16 +402,17 @@ struct HouseLevelDataLoadInfo
 
 struct HouseExteriorWmoDataLoadInfo
 {
-    static constexpr DB2FieldMeta Fields[5] =
+    static constexpr DB2FieldMeta Fields[6] =
     {
         { .IsSigned = false, .Type = FT_STRING, .Name = "Name" },
         { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
         { .IsSigned = true, .Type = FT_INT, .Name = "Flags" },
-        { .IsSigned = true, .Type = FT_INT, .Name = "Field_003" },
-        { .IsSigned = true, .Type = FT_INT, .Name = "Field_004" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "UnlockItemID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "IconFileDataID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "OnSelectSoundKitID" },
     };
 
-    static constexpr DB2LoadInfo Instance{ Fields, 5, &HouseExteriorWmoDataMeta::Instance, HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA };
+    static constexpr DB2LoadInfo Instance{ Fields, 6, &HouseExteriorWmoDataMeta::Instance, HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA };
 };
 
 struct HouseDecorThemeSetLoadInfo
@@ -4702,7 +4703,7 @@ struct LightLoadInfo
 
 struct LightParamsLoadInfo
 {
-	static constexpr DB2FieldMeta Fields[37] =
+	static constexpr DB2FieldMeta Fields[44] =
 	{
 		{ .IsSigned = false, .Type = FT_INT,   .Name = "ID" },
 		{ .IsSigned = false, .Type = FT_FLOAT, .Name = "OverrideCelestialSphere1" },
@@ -4741,9 +4742,16 @@ struct LightParamsLoadInfo
         { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_12_0_1_65617_029" },
         { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_12_0_1_65617_030" },
         { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_12_0_1_65617_031" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_032" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_033" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_034" },
+        { .IsSigned = true,  .Type = FT_INT,   .Name = "Field_1_60_1_69876_035" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_036" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_037" },
+        { .IsSigned = false, .Type = FT_FLOAT, .Name = "Field_1_60_1_69876_038" },
 	};
 
-	static constexpr DB2LoadInfo Instance{ Fields, 37, &LightParamsMeta::Instance, HOTFIX_SEL_LIGHT_PARAMS };
+	static constexpr DB2LoadInfo Instance{ Fields, 44, &LightParamsMeta::Instance, HOTFIX_SEL_LIGHT_PARAMS };
 };
  
 struct LightSkyboxLoadInfo
@@ -8773,10 +8781,11 @@ struct WorldStateExpressionLoadInfo
 
 struct SoundAmbienceLoadInfo
 {
-	static constexpr DB2FieldMeta Fields[11] =
+	static constexpr DB2FieldMeta Fields[12] =
 	{
 		{ .IsSigned = false, .Type = FT_INT, .Name = "ID" },
 		{ .IsSigned = true, .Type = FT_INT, .Name = "Flags" },
+		{ .IsSigned = false, .Type = FT_INT, .Name = "SoundFilterID" },
 		{ .IsSigned = false, .Type = FT_INT, .Name = "FlavorSoundFilterID" },
 		{ .IsSigned = false, .Type = FT_INT, .Name = "AmbienceID1" },
 		{ .IsSigned = false, .Type = FT_INT, .Name = "AmbienceID2" },
@@ -8788,7 +8797,7 @@ struct SoundAmbienceLoadInfo
 		{ .IsSigned = false, .Type = FT_INT, .Name = "SoundKitID2" },
 	};
 
-	static constexpr DB2LoadInfo Instance{ Fields, 11, &SoundAmbienceMeta::Instance, HOTFIX_SEL_SOUND_AMBIENCE };
+	static constexpr DB2LoadInfo Instance{ Fields, 12, &SoundAmbienceMeta::Instance, HOTFIX_SEL_SOUND_AMBIENCE };
 };
  
 struct ZoneMusicLoadInfo

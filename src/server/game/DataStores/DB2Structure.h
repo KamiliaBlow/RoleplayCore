@@ -279,8 +279,9 @@ struct HouseExteriorWmoDataEntry
     LocalizedString Name;
     uint32 ID;
     int32 Flags;
-    int32 Field_003;
-    int32 Field_004;
+    int32 UnlockItemID;
+    int32 IconFileDataID;
+    int32 OnSelectSoundKitID;               // layout 8600AEC8
 };
 
 struct HouseDecorThemeSetEntry
@@ -6244,12 +6245,20 @@ struct LightParamsEntry
     float Field_12_0_1_65617_029;
     float Field_12_0_1_65617_030;
     float Field_12_0_1_65617_031;
+    float Field_1_60_1_69876_032;
+    float Field_1_60_1_69876_033;
+    float Field_1_60_1_69876_034;
+    int32 Field_1_60_1_69876_035;
+    float Field_1_60_1_69876_036;
+    float Field_1_60_1_69876_037;
+    float Field_1_60_1_69876_038;
 };
 
 struct SoundAmbienceEntry
 {
     uint32 ID;
     int32 Flags;
+    uint32 SoundFilterID;
     uint32 FlavorSoundFilterID;
     uint32 AmbienceID[2];
     uint32 AmbienceStartID[2];

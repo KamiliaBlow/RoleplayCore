@@ -366,6 +366,9 @@ CREATE TABLE IF NOT EXISTS `house_exterior_wmo_data` (
   `Name` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `ID` int unsigned NOT NULL DEFAULT '0',
   `Flags` int NOT NULL DEFAULT '0',
+  `UnlockItemID` int NOT NULL DEFAULT '0',
+  `IconFileDataID` int NOT NULL DEFAULT '0',
+  `OnSelectSoundKitID` int NOT NULL DEFAULT '0',
   `VerifiedBuild` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`ID`,`VerifiedBuild`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

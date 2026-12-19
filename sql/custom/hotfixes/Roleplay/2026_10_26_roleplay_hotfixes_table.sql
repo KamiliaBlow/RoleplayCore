@@ -92,6 +92,13 @@ CREATE TABLE `light_params`  (
   `Field_12_0_1_65617_029` float NOT NULL DEFAULT 0,
   `Field_12_0_1_65617_030` float NOT NULL DEFAULT 0,
   `Field_12_0_1_65617_031` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_032` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_033` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_034` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_035` int NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_036` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_037` float NOT NULL DEFAULT 0,
+  `Field_1_60_1_69876_038` float NOT NULL DEFAULT 0,
   `VerifiedBuild` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`, `VerifiedBuild`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
@@ -328,6 +335,7 @@ DROP TABLE IF EXISTS `sound_ambience`;
 CREATE TABLE `sound_ambience`  (
   `ID` int UNSIGNED NOT NULL DEFAULT 0,
   `Flags` int NOT NULL DEFAULT 0,
+  `SoundFilterID` int UNSIGNED NOT NULL DEFAULT 0,
   `FlavorSoundFilterID` int UNSIGNED NOT NULL DEFAULT 0,
   `AmbienceID1` int UNSIGNED NOT NULL DEFAULT 0,
   `AmbienceID2` int UNSIGNED NOT NULL DEFAULT 0,

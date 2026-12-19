@@ -112,7 +112,7 @@ void HotfixDatabaseConnection::DoPrepareStatements()
     PrepareStatement(HOTFIX_SEL_HOUSE_LEVEL_DATA, "SELECT ID, Level, QuestID FROM house_level_data"
         " WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
     PREPARE_MAX_ID_STMT(HOTFIX_SEL_HOUSE_LEVEL_DATA, "SELECT MAX(ID) + 1 FROM house_level_data", CONNECTION_SYNCH);
-    PrepareStatement(HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA, "SELECT Name, ID, Flags FROM house_exterior_wmo_data"
+    PrepareStatement(HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA, "SELECT Name, ID, Flags, UnlockItemID, IconFileDataID, OnSelectSoundKitID FROM house_exterior_wmo_data"
         " WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
     PREPARE_MAX_ID_STMT(HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA, "SELECT MAX(ID) + 1 FROM house_exterior_wmo_data", CONNECTION_SYNCH);
     PREPARE_LOCALE_STMT(HOTFIX_SEL_HOUSE_EXTERIOR_WMO_DATA, "SELECT ID, Name_lang FROM house_exterior_wmo_data_locale WHERE (`VerifiedBuild` > 0) = ? AND locale = ?", CONNECTION_SYNCH);
@@ -1408,7 +1408,7 @@ void HotfixDatabaseConnection::DoPrepareStatements()
     PrepareStatement(HOTFIX_SEL_LIGHT_PARAMS, "SELECT ID, OverrideCelestialSphere1, OverrideCelestialSphere2, OverrideCelestialSphere3, "
         "OverrideSunPosition1, OverrideSunPosition2, OverrideSunPosition3, HighlightSky, LightSkyboxID, CloudTypeID, Glow, "
         "WaterShallowAlpha, WaterDeepAlpha, OceanShallowAlpha, OceanDeepAlpha, Flags, SsaoSettingsID, SunPolar, SunAzimuth, "
-        "SunAttenuationStart, SunAttenuationEnd, Field_12_0_1_65617_016, Field_12_0_1_65617_017, Field_12_0_1_65617_018, Field_12_0_1_65617_019, Field_12_0_1_65617_020, Field_12_0_1_65617_021, Field_12_0_1_65617_022, Field_12_0_1_65617_023, Field_12_0_1_65617_024, Field_12_0_1_65617_025, Field_12_0_1_65617_026, Field_12_0_1_65617_027, Field_12_0_1_65617_028, Field_12_0_1_65617_029, Field_12_0_1_65617_030, Field_12_0_1_65617_031 FROM light_params WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
+        "SunAttenuationStart, SunAttenuationEnd, Field_12_0_1_65617_016, Field_12_0_1_65617_017, Field_12_0_1_65617_018, Field_12_0_1_65617_019, Field_12_0_1_65617_020, Field_12_0_1_65617_021, Field_12_0_1_65617_022, Field_12_0_1_65617_023, Field_12_0_1_65617_024, Field_12_0_1_65617_025, Field_12_0_1_65617_026, Field_12_0_1_65617_027, Field_12_0_1_65617_028, Field_12_0_1_65617_029, Field_12_0_1_65617_030, Field_12_0_1_65617_031, Field_1_60_1_69876_032, Field_1_60_1_69876_033, Field_1_60_1_69876_034, Field_1_60_1_69876_035, Field_1_60_1_69876_036, Field_1_60_1_69876_037, Field_1_60_1_69876_038 FROM light_params WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
     PREPARE_MAX_ID_STMT(HOTFIX_SEL_LIGHT_PARAMS, "SELECT MAX(ID) + 1 FROM light_params", CONNECTION_SYNCH);
 
     // LiquidType.db2
@@ -2627,7 +2627,7 @@ void HotfixDatabaseConnection::DoPrepareStatements()
     PREPARE_MAX_ID_STMT(HOTFIX_SEL_WORLD_STATE_EXPRESSION, "SELECT MAX(ID) + 1 FROM world_state_expression", CONNECTION_SYNCH);
 
     // SoundAmbience.db2
-    PrepareStatement(HOTFIX_SEL_SOUND_AMBIENCE, "SELECT ID, Flags, FlavorSoundFilterID, AmbienceID1, AmbienceID2, AmbienceStartID1, AmbienceStartID2, "
+    PrepareStatement(HOTFIX_SEL_SOUND_AMBIENCE, "SELECT ID, Flags, SoundFilterID, FlavorSoundFilterID, AmbienceID1, AmbienceID2, AmbienceStartID1, AmbienceStartID2, "
         "AmbienceStopID1, AmbienceStopID2, SoundKitID1, SoundKitID2 FROM sound_ambience WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
     PREPARE_MAX_ID_STMT(HOTFIX_SEL_SOUND_AMBIENCE, "SELECT MAX(ID) + 1 FROM sound_ambience", CONNECTION_SYNCH);
 
