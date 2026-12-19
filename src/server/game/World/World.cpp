@@ -1233,8 +1233,11 @@ void World::LoadConfigSettings(bool reload)
 
     _gameRules =
     {
+        { .Rule = ::GameRule::PremadeGroupFinderStyle, .Value = 1 },
+        { .Rule = ::GameRule::GroupFinderCapabilities, .Value = -1 },
         { .Rule = ::GameRule::TransmogEnabled, .Value = true },
-        { .Rule = ::GameRule::HousingEnabled, .Value = int32(EXPANSION_MIDNIGHT) }
+        { .Rule = ::GameRule::HousingEnabled, .Value = int32(EXPANSION_MIDNIGHT) },
+        { .Rule = ::GameRule::AutoLearnPetSpells, .Value = true }
     };
 
     if (reload)
