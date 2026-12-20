@@ -1161,97 +1161,6 @@ public:
     }
 };
 
-
-// Soothing Mist - 115175
-class spell_monk_soothing_mist : public SpellScriptLoader
-{
-public:
-    spell_monk_soothing_mist() : SpellScriptLoader("spell_monk_soothing_mist") { }
-
-    class spell_monk_soothing_mist_AuraScript : public AuraScript
-    {
-        void OnApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-        {
-            if (!GetCaster())
-                return;
-            if (Unit* target = GetTarget())
-                target->CastSpell(target, SPELL_MONK_SOOTHING_MIST_VISUAL, true);
-            if (Player* player = GetCaster()->ToPlayer())
-            {
-                if (player->HasSpell(115294))
-                {
-                    player->CastSpell(player, SPELL_MONK_MANA_TEA_STACKS, true);
-                }
-                if (Unit* target = GetTarget())
-                {
-                    Creature* statue = nullptr;
-
-                    std::list<Unit*> playerList;
-                    std::list<Creature*> tempList;
-
-                    player->GetPartyMembers(playerList);
-
-                    if (playerList.size() > 1)
-                    {
-                        playerList.remove(target);
-                        playerList.sort(Trinity::HealthPctOrderPred());
-                        playerList.resize(1);
-                    }
-
-                    player->GetCreatureListWithEntryInGrid(tempList, 60849, 100.0f);
-                    for (Creature* tempCreature : tempList)
-                    {
-                        Unit* owner = tempCreature->GetOwner();
-                        if (owner && owner == player && tempCreature->IsSummon())
-                        {
-                            statue = tempCreature;
-                            break;
-                        }
-                    }
-
-                    for (auto itr : playerList)
-                    {
-                        if (statue)
-                        {
-                            statue->CastSpell(itr, SPELL_SERPENT_STATUE_SOOTHING_MIST, false);
-                        }
-                    }
-                }
-            }
-        }
-
-        void HandleEffectPeriodic(AuraEffect const* /*aurEff*/)
-        {
-            if (Unit* caster = GetCaster())
-                if (GetTarget())
-                    // 25% to give 1 chi per tick
-                    if (roll_chance(25))
-                        caster->CastSpell(caster, SPELL_MONK_SOOTHING_MIST_ENERGIZE, true);
-        }
-
-        void OnRemove(AuraEffect const* /* aurEff */, AuraEffectHandleModes /*mode*/)
-        {
-            if (GetCaster())
-                if (Unit* target = GetTarget())
-                    if (target->HasAura(SPELL_MONK_SOOTHING_MIST_VISUAL))
-                        target->RemoveAura(SPELL_MONK_SOOTHING_MIST_VISUAL);
-        }
-
-        void Register() override
-        {
-            AfterEffectApply += AuraEffectApplyFn(spell_monk_soothing_mist_AuraScript::OnApply, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
-            OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_soothing_mist_AuraScript::HandleEffectPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
-            AfterEffectRemove += AuraEffectRemoveFn(spell_monk_soothing_mist_AuraScript::OnRemove, EFFECT_0, SPELL_AURA_PERIODIC_HEAL, AURA_EFFECT_HANDLE_REAL);
-        }
-    };
-
-    AuraScript* GetAuraScript() const override
-    {
-        return new spell_monk_soothing_mist_AuraScript();
-    }
-};
-
-
 // 116680 Thunder Focus Tea
 // 197895 Focused Thunder
 class spell_focused_thunder_talent_thunder_focus_tea : public SpellScriptLoader
@@ -2147,7 +2056,6 @@ void AddSC_monk_spell_scripts_core_extended()
     RegisterSpellScript(aura_monk_transcendence);
     RegisterSpellScript(spell_monk_transcendence_transfer);
     new spell_monk_vivify();
-    new spell_monk_soothing_mist();
     new spell_focused_thunder_talent_thunder_focus_tea();
     new spell_monk_zen_pulse();
     RegisterSpellScript(spell_monk_renewing_mist);

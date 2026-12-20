@@ -1783,34 +1783,6 @@ class spell_dh_chaos_cleave : public AuraScript
 };
 
 
-// 205411 - Desperate Instints
-class spell_dh_desperate_instincts : public AuraScript
-{
-
-    void OnProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
-    {
-        PreventDefaultAction();
-        Unit* caster = GetCaster();
-        if (!caster || !eventInfo.GetDamageInfo())
-            return;
-
-        if (caster->GetSpellHistory()->HasCooldown(SPELL_DH_BLUR))
-            return;
-
-        uint32 triggerOnHealth = caster->CountPctFromMaxHealth(aurEff->GetAmount());
-        uint32 currentHealth = caster->GetHealth();
-        // Just falling below threshold
-        if (currentHealth > triggerOnHealth && (currentHealth - eventInfo.GetDamageInfo()->GetDamage()) <= triggerOnHealth)
-            caster->CastSpell(caster, SPELL_DH_BLUR, false);
-    }
-
-    void Register()
-    {
-        OnEffectProc += AuraEffectProcFn(spell_dh_desperate_instincts::OnProc, EFFECT_0, SPELL_AURA_TRIGGER_SPELL_ON_HEALTH_PCT);
-    }
-};
-
-
 // 209795 - Fracture
 class spell_dh_fracture : public SpellScriptLoader
 {
@@ -2950,68 +2922,6 @@ class spell_dh_the_hunt_damage : public SpellScript
     }
 };
 
-
-// 1239123 - Hungering Slash
-class spell_dh_hungering_slash : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_DH_HUNGERING_SLASH_DAMAGE, SPELL_DH_HUNGERING_SLASH_FURY,
-            SPELL_DH_HUNGERING_SLASH_VOIDSTEP, SPELL_DH_VENGEFUL_RETREAT_TRIGGER });
-    }
-
-    void HandleAfterCast() const
-    {
-        Unit* caster = GetCaster();
-
-        caster->CastSpell(caster, SPELL_DH_HUNGERING_SLASH_DAMAGE,
-            CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-            .SetTriggeringSpell(GetSpell()));
-
-        caster->CastSpell(caster, SPELL_DH_HUNGERING_SLASH_FURY,
-            CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-            .SetTriggeringSpell(GetSpell()));
-
-        uint32 maxFragments = GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(caster);
-        std::list<Unit*> nearbyEnemies;
-        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, 20.0f);
-        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, nearbyEnemies, check);
-        Cell::VisitAllObjects(caster, searcher, 20.0f);
-        nearbyEnemies.sort(Trinity::ObjectDistanceOrderPred(caster));
-
-        uint32 shattered = 0;
-        for (Unit* enemy : nearbyEnemies)
-        {
-            if (shattered >= maxFragments)
-                break;
-            enemy->CastSpell(caster, SPELL_DH_CONSUME_SOUL_SPAWN,
-                CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-                .SetTriggeringSpell(GetSpell()));
-            ++shattered;
-        }
-
-        caster->CastSpell(caster, 444929, CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR).SetTriggeringSpell(GetSpell()));
-
-        if (Aura* freeCastAura = caster->GetAura(444929))
-        {
-            freeCastAura->SetDuration(6000);
-            freeCastAura->SetMaxDuration(6000);
-        }
-
-        caster->CastSpell(caster, SPELL_DH_HUNGERING_SLASH_VOIDSTEP,
-            CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-            .SetTriggeringSpell(GetSpell()));
-
-        caster->RemoveAurasDueToSpell(SPELL_DH_HUNGERING_SLASH_OVERRIDE);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_dh_hungering_slash::HandleAfterCast);
-    }
-};
-
-
 // 1225827/1279200 - Eradicate damage
 class spell_dh_eradicate_damage : public SpellScript
 {
@@ -3114,65 +3024,6 @@ class spell_dh_voidfall_meteor_damage : public SpellScript
         OnEffectHitTarget += SpellEffectFn(spell_dh_voidfall_meteor_damage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
-
-
-
-// 1246556 - Spontaneous Immolation: 5% chance on damaging spell cast to trigger Soul Immolation
-class spell_dh_spontaneous_immolation : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_DH_SPONTANEOUS_IMMOLATION_BUFF });
-    }
-
-    static bool CheckProc(AuraScript const& script, ProcEventInfo const& eventInfo)
-    {
-        if (!eventInfo.GetSpellInfo())
-            return false;
-        int32 chance = static_cast<spell_dh_spontaneous_immolation const&>(script).GetEffect(EFFECT_0)->GetAmount();
-        return roll_chance(chance);
-    }
-
-    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& /*eventInfo*/) const
-    {
-        GetTarget()->CastSpell(GetTarget(), SPELL_DH_SPONTANEOUS_IMMOLATION_BUFF,
-            TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM);
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_dh_spontaneous_immolation::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_dh_spontaneous_immolation::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
-    }
-};
-
-
-// 1241937 - Soul Immolation: periodic dummy spawns soul fragments + grants Fury each tick
-class spell_dh_soul_immolation : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_DH_CONSUME_SOUL_SPAWN, SPELL_DH_SOUL_IMMOLATION_FURY });
-    }
-
-    void HandlePeriodic(AuraEffect const* aurEff)
-    {
-        Unit* target = GetTarget();
-        int32 totalFragments = aurEff->GetAmount();
-        if (int32(aurEff->GetTickNumber()) <= totalFragments)
-            target->CastSpell(target, SPELL_DH_CONSUME_SOUL_SPAWN,
-                TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-
-        target->CastSpell(target, SPELL_DH_SOUL_IMMOLATION_FURY,
-            TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-    }
-
-    void Register() override
-    {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_soul_immolation::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-    }
-};
-
 
 // 1266619 - First In, Last Out
 class spell_first_in_last_out : public AuraScript
@@ -3278,7 +3129,6 @@ void AddSC_demon_hunter_spell_scripts_core_extended()
     RegisterSpellScript(spell_dh_prepared);
     RegisterSpellScript(spell_dh_soul_fragment_heals);
     RegisterSpellScript(spell_dh_chaos_cleave);
-    RegisterSpellScript(spell_dh_desperate_instincts);
     new spell_dh_fracture();
     new spell_dh_frailty();
     new spell_dh_spirit_bomb();
@@ -3304,11 +3154,8 @@ void AddSC_demon_hunter_spell_scripts_core_extended()
     RegisterSpellScript(spell_dh_void_metamorphosis_buff);
     RegisterSpellScript(spell_dh_devour);
     RegisterSpellScript(spell_dh_eradicate_damage);
-    RegisterSpellScript(spell_dh_hungering_slash);
     RegisterSpellScript(spell_dh_the_hunt_damage);
     RegisterSpellScript(spell_dh_emptiness_buff);
-    RegisterSpellScript(spell_dh_soul_immolation);
-    RegisterSpellScript(spell_dh_spontaneous_immolation);
     RegisterSpellScript(spell_dh_voidfall_passive);
     RegisterSpellScript(spell_dh_doomsayer_buff);
     RegisterSpellScript(spell_dh_voidfall_meteor_damage);
