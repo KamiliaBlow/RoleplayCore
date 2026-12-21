@@ -180,10 +180,12 @@ namespace WorldPackets
                 int32 ContentSetID = 0;
                 std::string Name;
                 std::string RealmName;
+                std::string Surname;
             };
 
             uint32 Token = 0;
             std::vector<AccountCharacterEntry> Characters;
+            bool ConsoleCommand = false;
         };
 
         class GetRegionwideCharacterRestrictionAndMailData final : public ClientPacket

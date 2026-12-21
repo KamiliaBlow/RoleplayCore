@@ -101,13 +101,17 @@ WorldPacket const* GetAccountCharacterListResult::Write()
         _worldPacket << int32(character.ContentSetID);
 
         _worldPacket << SizedString::BitsSize<6>(character.Name);
-        _worldPacket << Bits<3>(0);
-        _worldPacket << SizedString::BitsSize<6>(character.RealmName);
+        _worldPacket << SizedString::BitsSize<9>(character.RealmName);
+        _worldPacket << SizedString::BitsSize<9>(character.Surname);
         _worldPacket.FlushBits();
 
         _worldPacket << SizedString::Data(character.Name);
         _worldPacket << SizedString::Data(character.RealmName);
+        _worldPacket << SizedString::Data(character.Surname);
     }
+
+    _worldPacket << Bits<1>(ConsoleCommand);
+    _worldPacket.FlushBits();
 
     return &_worldPacket;
 }

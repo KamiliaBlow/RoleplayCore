@@ -5943,7 +5943,7 @@ struct PvpBracketTypesLoadInfo
 {
     static constexpr DB2FieldMeta Fields[6] =
     {
-        { false, FT_BYTE,"ID" },
+        { false, FT_INT, "ID" },
         { true,  FT_BYTE,"BracketID" },
         { false, FT_INT, "WeeklyQuestID_0" },
         { false, FT_INT, "WeeklyQuestID_1" },
