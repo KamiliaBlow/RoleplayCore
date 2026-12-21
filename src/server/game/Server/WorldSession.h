@@ -351,6 +351,7 @@ namespace WorldPackets
     {
         class CollectionItemSetFavorite;
         class MountClearFanfare;
+        class AddAccountCosmetic;
     }
 
     namespace Combat
@@ -2179,6 +2180,7 @@ class TC_GAME_API WorldSession
         // Collections
         void HandleCollectionItemSetFavorite(WorldPackets::Collections::CollectionItemSetFavorite& collectionItemSetFavorite);
         void HandleMountClearFanfare(WorldPackets::Collections::MountClearFanfare& packet);
+        void HandleAddAccountCosmetic(WorldPackets::Collections::AddAccountCosmetic const& addAccountCosmetic);
 
         // Transmogrification
         void HandleTransmogrifyItems(WorldPackets::Transmogrification::TransmogrifyItems& transmogrifyItems);
