@@ -4728,7 +4728,11 @@ void StablePetInfo::WriteCreate(ByteBuffer& data, Player const* receiver, Player
     data << uint32(DisplayID);
     data << uint32(ExperienceLevel);
     data << uint8(PetFlags);
+    data << uint8(Loyalty);
     data << uint32(Specialization);
+    data << uint32(Happiness);
+    data << uint32(Experience);
+    data << uint32(ExperienceNeeded);
     data.WriteBits(Name->size(), 8);
     data.FlushBits();
     data << WorldPackets::SizedString::Data(*Name);
@@ -4740,7 +4744,7 @@ void StablePetInfo::WriteUpdate(bool ignoreChangesMask, ByteBuffer& data, Player
     if (ignoreChangesMask)
         changesMask.SetAll();
 
-    data.WriteBits(changesMask.GetBlock(0), 9);
+    data.WriteBits(changesMask.GetBlock(0), 13);
 
     data.FlushBits();
     if (changesMask[0])
@@ -4771,7 +4775,23 @@ void StablePetInfo::WriteUpdate(bool ignoreChangesMask, ByteBuffer& data, Player
         }
         if (changesMask[8])
         {
+            data << uint8(Loyalty);
+        }
+        if (changesMask[9])
+        {
             data << uint32(Specialization);
+        }
+        if (changesMask[10])
+        {
+            data << uint32(Happiness);
+        }
+        if (changesMask[11])
+        {
+            data << uint32(Experience);
+        }
+        if (changesMask[12])
+        {
+            data << uint32(ExperienceNeeded);
         }
         if (changesMask[6])
         {
@@ -4797,7 +4817,11 @@ void StablePetInfo::ClearChangesMask()
     Base::ClearChangesMask(ExperienceLevel);
     Base::ClearChangesMask(Name);
     Base::ClearChangesMask(PetFlags);
+    Base::ClearChangesMask(Loyalty);
     Base::ClearChangesMask(Specialization);
+    Base::ClearChangesMask(Happiness);
+    Base::ClearChangesMask(Experience);
+    Base::ClearChangesMask(ExperienceNeeded);
     _changesMask.ResetAll();
 }
 
