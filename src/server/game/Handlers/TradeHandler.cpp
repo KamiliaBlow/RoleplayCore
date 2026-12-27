@@ -45,12 +45,12 @@ void WorldSession::SendTradeStatus(WorldPackets::Trade::TradeStatus& info)
 
 void WorldSession::HandleIgnoreTradeOpcode(WorldPackets::Trade::IgnoreTrade& /*ignoreTrade*/)
 {
-    _player->TradeCancel(true, TRADE_STATUS_PLAYER_BUSY);
+    _player->TradeCancel(true, TRADE_STATUS_PLAYER_IGNORED);
 }
 
 void WorldSession::HandleBusyTradeOpcode(WorldPackets::Trade::BusyTrade& /*busyTrade*/)
 {
-    _player->TradeCancel(true, TRADE_STATUS_PLAYER_IGNORED);
+    _player->TradeCancel(true, TRADE_STATUS_PLAYER_BUSY);
 }
 
 void WorldSession::SendUpdateTrade(bool trader_data /*= true*/)
@@ -68,7 +68,7 @@ void WorldSession::SendUpdateTrade(bool trader_data /*= true*/)
     {
         if (Item* item = view_trade->GetItem(TradeSlots(i)))
         {
-            WorldPackets::Trade::TradeItem tradeItem;
+            WorldPackets::Trade::TradeItem& tradeItem = tradeUpdated.Items.emplace_back();
             tradeItem.Slot = i;
             tradeItem.Item.Initialize(item);
             tradeItem.StackCount = item->GetCount();
@@ -98,8 +98,6 @@ void WorldSession::SendUpdateTrade(bool trader_data /*= true*/)
                     ++g;
                 }
             }
-
-            tradeUpdated.Items.push_back(tradeItem);
         }
     }
 

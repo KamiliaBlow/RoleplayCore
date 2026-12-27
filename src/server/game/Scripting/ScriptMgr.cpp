@@ -2675,13 +2675,13 @@ void ScriptMgr::OnGuildAddMember(Guild* guild, Player* player, uint8 plRank)
     FOREACH_SCRIPT(GuildScript)->OnAddMember(guild, player, plRank);
 }
 
-void ScriptMgr::OnGuildRemoveMember(Guild* guild, ObjectGuid guid, bool isDisbanding, bool isKicked)
+void ScriptMgr::OnGuildRemoveMember(Guild* guild, Player* player, bool isDisbanding, bool isKicked)
 {
 #ifdef ELUNA
     if (Eluna* e = sWorld->GetEluna())
-        e->OnRemoveMember(guild, guid, isDisbanding, isKicked);
+        e->OnRemoveMember(guild, player ? player->GetGUID() : ObjectGuid::Empty, isDisbanding, isKicked);
 #endif
-    FOREACH_SCRIPT(GuildScript)->OnRemoveMember(guild, guid, isDisbanding, isKicked);
+    FOREACH_SCRIPT(GuildScript)->OnRemoveMember(guild, player, isDisbanding, isKicked);
 }
 
 void ScriptMgr::OnGuildMOTDChanged(Guild* guild, const std::string& newMotd)
@@ -3625,7 +3625,7 @@ void GuildScript::OnAddMember(Guild* /*guild*/, Player* /*player*/, uint8 /*plRa
 {
 }
 
-void GuildScript::OnRemoveMember(Guild* /*guild*/, ObjectGuid /*guid*/, bool /*isDisbanding*/, bool /*isKicked*/)
+void GuildScript::OnRemoveMember(Guild* /*guild*/, Player* /*player*/, bool /*isDisbanding*/, bool /*isKicked*/)
 {
 }
 
