@@ -109,7 +109,8 @@ public:
     /// Spawn the owner's whole layout (rooms + decor) without anyone entering; used to form the
     /// interior right at house purchase. Returns the housing it formed from, null when unavailable.
     /// A formed instance whose layout turns stale is rebuilt on the next owner entry (AddPlayerToMap).
-    Housing* FormOwnerLayout(Player* ownerPlayer);
+    /// enteringPlayer is already linked to the map (Player::SetMap) and does not count as an occupant.
+    Housing* FormOwnerLayout(Player* ownerPlayer, Player const* enteringPlayer = nullptr);
 
     /// Arm the empty-instance unload timer (a layout formed at purchase with nobody inside must
     /// not pin the map forever; entering disarms it, leaving re-arms it through the normal path).

@@ -142,6 +142,8 @@ public:
     // Plot management
     HousingResult PurchasePlot(ObjectGuid playerGuid, uint8 plotIndex);
     void UpdatePlotHouseInfo(uint8 plotIndex, ObjectGuid houseGuid, ObjectGuid ownerBnetGuid);
+    // Re-reads PlotInfo::Rooms/Decor from the DB: the startup snapshot knows nothing of houses bought or edited since.
+    void ReloadPlotInterior(ObjectGuid ownerGuid);
     void UpdatePlotSettingsFlags(ObjectGuid ownerGuid, uint32 settingsFlags);
     void UpdatePlotHousePosition(ObjectGuid ownerGuid, Optional<Position> const& housePosition);
     void UpdatePlotHouseType(ObjectGuid ownerGuid, uint32 houseType);

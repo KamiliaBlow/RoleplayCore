@@ -35,6 +35,70 @@ namespace
 {
     constexpr uint32 RESERVATION_EXPIRY_SECONDS = 5 * MINUTE;
     constexpr uint32 OWNERSHIP_TRANSFER_TIMEOUT = 5 * MINUTE;
+
+    // fields starts at the room id: id, houseRoomId, slotIndex, ... (column order of CHAR_SEL_CHARACTER_HOUSING_ROOMS)
+    Housing::Room ReadRoomSnapshot(Field const* fields)
+    {
+        Housing::Room room;
+        // arg2 is the raw houseRoomId, bit-identical to Housing::LoadFromDB's room GUID key
+        room.Guid         = ObjectGuidFactory::CreateHousing(/*subType*/ 2, /*realmId*/ 0, /*arg2*/ fields[1].GetUInt32(), fields[0].GetUInt64());
+        room.RoomEntryId      = fields[1].GetUInt32();
+        room.SlotIndex        = fields[2].GetUInt32();
+        room.GridX            = fields[3].GetInt32();
+        room.GridY            = fields[4].GetInt32();
+        room.FloorIndex       = fields[5].GetInt32();
+        room.Orientation      = fields[6].GetUInt8();
+        room.Mirrored         = fields[7].GetUInt8() != 0;
+        room.ThemeId          = fields[8].GetUInt32();
+        room.WallTextureId    = fields[9].GetUInt32();
+        room.FloorTextureId   = fields[10].GetUInt32();
+        room.CeilingTextureId = fields[11].GetUInt32();
+        room.ColorOverride    = fields[12].GetInt32();
+        room.DoorTypeId       = fields[13].GetUInt32();
+        room.DoorSlot         = fields[14].GetUInt8();
+        room.CeilingTypeId    = fields[15].GetUInt32();
+        room.CeilingSlot      = fields[16].GetUInt8();
+        room.WallThemeId      = fields[17].GetUInt32();
+        room.FloorThemeId     = fields[18].GetUInt32();
+        room.CeilingThemeId   = fields[19].GetUInt32();
+        Housing::LoadDoorTypes(room, fields[20].GetString());
+        Housing::LoadComponentStyles(room, fields[21].GetString());
+        return room;
+    }
+
+    // fields starts at houseDecorId: houseDecorId, posX, ... sourceValue (column order of CHAR_SEL_CHARACTER_HOUSING_DECOR)
+    Housing::PlacedDecor ReadDecorSnapshot(uint64 decorDbId, Field const* fields, std::vector<Housing::Room> const& rooms)
+    {
+        Housing::PlacedDecor decor;
+        // realmId must match Housing::LoadFromDB; the client keys decor GUIDs by it.
+        decor.Guid          = ObjectGuidFactory::CreateHousing(/*subType*/ 1, /*realmId*/ sRealmList->GetCurrentRealmId().Realm, fields[0].GetUInt32(), decorDbId);
+        decor.DecorEntryId  = fields[0].GetUInt32();
+        decor.PosX          = fields[1].GetFloat();
+        decor.PosY          = fields[2].GetFloat();
+        decor.PosZ          = fields[3].GetFloat();
+        decor.RotationX     = fields[4].GetFloat();
+        decor.RotationY     = fields[5].GetFloat();
+        decor.RotationZ     = fields[6].GetFloat();
+        decor.RotationW     = fields[7].GetFloat();
+        decor.Scale         = fields[8].GetFloat();
+        decor.DyeSlots[0]   = fields[9].GetUInt32();
+        decor.DyeSlots[1]   = fields[10].GetUInt32();
+        decor.DyeSlots[2]   = fields[11].GetUInt32();
+        // Same resolution as Housing::LoadFromDB: a counter matching no room instance
+        // (exterior decor stores the plot base-room identity) means exterior — leave empty.
+        if (uint64 roomCounter = fields[12].GetUInt64())
+            for (Housing::Room const& room : rooms)
+                if (room.Guid.GetCounter() == roomCounter)
+                {
+                    decor.RoomGuid = room.Guid;
+                    break;
+                }
+        decor.Locked        = fields[13].GetUInt8() != 0;
+        decor.PlacementTime = static_cast<time_t>(fields[14].GetUInt64());
+        decor.SourceType    = fields[15].GetUInt8();
+        decor.SourceValue   = fields[16].GetString();
+        return decor;
+    }
 }
 
 Neighborhood::Neighborhood(ObjectGuid guid) : _guid(guid)
@@ -177,31 +241,7 @@ bool Neighborhood::LoadFromDB(PreparedQueryResult neighborhood, PreparedQueryRes
             if (!plot)
                 continue;
 
-            Housing::Room room;
-            // arg2 is the raw houseRoomId, bit-identical to Housing::LoadFromDB's room GUID key
-            room.Guid         = ObjectGuidFactory::CreateHousing(/*subType*/ 2, /*realmId*/ 0, /*arg2*/ r[2].GetUInt32(), r[1].GetUInt64());
-            room.RoomEntryId      = r[2].GetUInt32();
-            room.SlotIndex        = r[3].GetUInt32();
-            room.GridX            = r[4].GetInt32();
-            room.GridY            = r[5].GetInt32();
-            room.FloorIndex       = r[6].GetInt32();
-            room.Orientation      = r[7].GetUInt8();
-            room.Mirrored         = r[8].GetUInt8() != 0;
-            room.ThemeId          = r[9].GetUInt32();
-            room.WallTextureId    = r[10].GetUInt32();
-            room.FloorTextureId   = r[11].GetUInt32();
-            room.CeilingTextureId = r[12].GetUInt32();
-            room.ColorOverride    = r[13].GetInt32();
-            room.DoorTypeId       = r[14].GetUInt32();
-            room.DoorSlot         = r[15].GetUInt8();
-            room.CeilingTypeId    = r[16].GetUInt32();
-            room.CeilingSlot      = r[17].GetUInt8();
-            room.WallThemeId      = r[18].GetUInt32();
-            room.FloorThemeId     = r[19].GetUInt32();
-            room.CeilingThemeId   = r[20].GetUInt32();
-            Housing::LoadDoorTypes(room, r[21].GetString());
-            Housing::LoadComponentStyles(room, r[22].GetString());
-            plot->Rooms.push_back(std::move(room));
+            plot->Rooms.push_back(ReadRoomSnapshot(r + 1));
         } while (memberRooms->NextRow());
     }
 
@@ -218,35 +258,7 @@ bool Neighborhood::LoadFromDB(PreparedQueryResult neighborhood, PreparedQueryRes
             if (!plot)
                 continue;
 
-            Housing::PlacedDecor decor;
-            // realmId must match Housing::LoadFromDB; the client keys decor GUIDs by it.
-            decor.Guid          = ObjectGuidFactory::CreateHousing(/*subType*/ 1, /*realmId*/ sRealmList->GetCurrentRealmId().Realm, d[2].GetUInt32(), d[0].GetUInt64());
-            decor.DecorEntryId  = d[2].GetUInt32();
-            decor.PosX          = d[3].GetFloat();
-            decor.PosY          = d[4].GetFloat();
-            decor.PosZ          = d[5].GetFloat();
-            decor.RotationX     = d[6].GetFloat();
-            decor.RotationY     = d[7].GetFloat();
-            decor.RotationZ     = d[8].GetFloat();
-            decor.RotationW     = d[9].GetFloat();
-            decor.Scale         = d[10].GetFloat();
-            decor.DyeSlots[0]   = d[11].GetUInt32();
-            decor.DyeSlots[1]   = d[12].GetUInt32();
-            decor.DyeSlots[2]   = d[13].GetUInt32();
-            // Same resolution as Housing::LoadFromDB: a counter matching no room instance
-            // (exterior decor stores the plot base-room identity) means exterior — leave empty.
-            if (uint64 roomCounter = d[14].GetUInt64())
-                for (Housing::Room const& room : plot->Rooms)
-                    if (room.Guid.GetCounter() == roomCounter)
-                    {
-                        decor.RoomGuid = room.Guid;
-                        break;
-                    }
-            decor.Locked        = d[15].GetUInt8() != 0;
-            decor.PlacementTime = static_cast<time_t>(d[16].GetUInt64());
-            decor.SourceType    = d[17].GetUInt8();
-            decor.SourceValue   = d[18].GetString();
-            plot->Decor.push_back(std::move(decor));
+            plot->Decor.push_back(ReadDecorSnapshot(d[0].GetUInt64(), d + 2, plot->Rooms));
         } while (memberDecor->NextRow());
     }
 
@@ -971,6 +983,37 @@ void Neighborhood::UpdatePlotHouseInfo(uint8 plotIndex, ObjectGuid houseGuid, Ob
 
     _plots[plotIndex].HouseGuid = houseGuid;
     _plots[plotIndex].OwnerBnetGuid = ownerBnetGuid;
+}
+
+void Neighborhood::ReloadPlotInterior(ObjectGuid ownerGuid)
+{
+    PlotInfo* plot = GetPlotByOwner(ownerGuid);
+    if (!plot)
+        return;
+
+    plot->Rooms.clear();
+    plot->Decor.clear();
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_HOUSING_ROOMS);
+    stmt->setUInt64(0, ownerGuid.GetCounter());
+    if (PreparedQueryResult rooms = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            plot->Rooms.push_back(ReadRoomSnapshot(rooms->Fetch()));
+        } while (rooms->NextRow());
+    }
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_HOUSING_DECOR);
+    stmt->setUInt64(0, ownerGuid.GetCounter());
+    if (PreparedQueryResult decor = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field const* fields = decor->Fetch();
+            plot->Decor.push_back(ReadDecorSnapshot(fields[0].GetUInt64(), fields + 1, plot->Rooms));
+        } while (decor->NextRow());
+    }
 }
 
 void Neighborhood::UpdatePlotHousePosition(ObjectGuid ownerGuid, Optional<Position> const& housePosition)

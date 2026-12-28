@@ -102,7 +102,7 @@ bool HouseInteriorMap::IsHouseOwnerAccount(Player const* player) const
     return player->GetGUID() == _owner || player->GetHousingByOwner(_owner) != nullptr;
 }
 
-Housing* HouseInteriorMap::FormOwnerLayout(Player* ownerPlayer)
+Housing* HouseInteriorMap::FormOwnerLayout(Player* ownerPlayer, Player const* enteringPlayer /*= nullptr*/)
 {
     Housing* housing = ownerPlayer->GetHousingByOwner(_owner);
     if (!housing && ownerPlayer->GetGUID() == _owner)
@@ -116,7 +116,10 @@ Housing* HouseInteriorMap::FormOwnerLayout(Player* ownerPlayer)
 
     // Rebuild stale rooms from an earlier visit, but only while nobody is standing in them
     // (a later rebuild would destroy entities the initial UPDATE_OBJECT just delivered).
-    if (_roomsSpawned && !HavePlayers())
+    // HavePlayers() cannot tell: Player::SetMap links the entering player before AddPlayerToMap.
+    bool const occupied = std::any_of(GetPlayers().begin(), GetPlayers().end(),
+        [enteringPlayer](MapReference const& ref) { return ref.GetSource() != enteringPlayer; });
+    if (_roomsSpawned && !occupied)
         DespawnAllRoomMeshObjects();
 
     if (_roomsSpawned)
@@ -125,7 +128,7 @@ Housing* HouseInteriorMap::FormOwnerLayout(Player* ownerPlayer)
     int32 faction = housing->GetNeighborhoodFaction();
     SpawnRoomMeshObjects(housing, faction);
     SpawnInteriorDecor(housing);
-    _roomsSpawned = true;
+    _roomsSpawned = !_roomMeshObjects.empty(); // an empty layout must stay open for the next attempt
 
     TC_LOG_DEBUG("housing", "HouseInteriorMap::FormOwnerLayout: formed layout for owner {} "
         "({} rooms, {} decor) on map {} instance {}",
@@ -1631,7 +1634,11 @@ bool HouseInteriorMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/
     Housing* preloadHousing = nullptr;
     bool const ownerAccount = IsHouseOwnerAccount(player);
     if (ownerAccount)
-        preloadHousing = FormOwnerLayout(player);
+        preloadHousing = FormOwnerLayout(player, player);
+    else if (!_roomsSpawned)
+        if (Player* owner = ObjectAccessor::FindConnectedPlayer(_owner))
+            if (owner->GetHousingByOwner(_owner))
+                FormOwnerLayout(owner, player); // the owner is online: their live layout, not the snapshot
     bool visitingOfflineOwner = !_roomsSpawned && !ownerAccount;
     if (visitingOfflineOwner)
     {
@@ -1649,6 +1656,8 @@ bool HouseInteriorMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/
             if (!ownerPlot)
                 continue;
 
+            nbh->ReloadPlotInterior(_owner); // refills ownerPlot in place
+
             int32 faction = nbh->GetFactionRestriction();
             std::vector<Housing::Room const*> roomPtrs;
             roomPtrs.reserve(ownerPlot->Rooms.size());
@@ -1656,7 +1665,8 @@ bool HouseInteriorMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/
                 roomPtrs.push_back(&room);
             SpawnRoomMeshObjectsFromList(roomPtrs, faction, ownerPlot->HouseGuid);
             SpawnInteriorDecorFromList(ownerPlot->Decor, ownerPlot->HouseGuid);
-            _roomsSpawned = true;
+            // Marking an empty interior as formed would lock the owner out of ever building it.
+            _roomsSpawned = !_roomMeshObjects.empty();
 
             break;
         }
