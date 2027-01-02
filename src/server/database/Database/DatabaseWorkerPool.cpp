@@ -18,6 +18,8 @@
 #include "DatabaseWorkerPool.h"
 #include "AdhocStatement.h"
 #include "Common.h"
+#include "Coro/AsioCompletionHandler.h"
+#include "Coro/Awaitable.h"
 #include "Errors.h"
 #include "IoContext.h"
 #include "Implementation/LoginDatabase.h"
@@ -322,6 +324,26 @@ SQLQueryHolderCallback DatabaseWorkerPool<T>::DelayQueryHolder(std::shared_ptr<S
 }
 
 template <class T>
+Trinity::Coro::Awaitable<QueryResult> DatabaseWorkerPool<T>::QueryAsync(std::string&& sql)
+{
+    return boost::asio::post(_ioContext->get_executor(), Trinity::Asio::use_coro([this, sql = std::move(sql), tracker = QueueSizeTracker(this)]
+    {
+        T* conn = GetAsyncConnectionForCurrentThread();
+        return BasicStatementTask::Query(conn, sql.c_str());
+    }));
+}
+
+template <class T>
+Trinity::Coro::Awaitable<PreparedQueryResult> DatabaseWorkerPool<T>::QueryAsync(PreparedStatement<T>* stmt)
+{
+    return boost::asio::post(_ioContext->get_executor(), Trinity::Asio::use_coro([this, stmt = std::unique_ptr<PreparedStatement<T>>(stmt), tracker = QueueSizeTracker(this)]
+    {
+        T* conn = GetAsyncConnectionForCurrentThread();
+        return PreparedStatementTask::Query(conn, stmt.get());
+    }));
+}
+
+template <class T>
 SQLTransaction<T> DatabaseWorkerPool<T>::BeginTransaction()
 {
     return std::make_shared<Transaction<T>>();
@@ -380,6 +402,33 @@ TransactionCallback DatabaseWorkerPool<T>::AsyncCommitTransaction(SQLTransaction
         return TransactionTask::Execute(conn, transaction);
     }));
     return TransactionCallback(std::move(result));
+}
+
+template <class T>
+Trinity::Coro::Awaitable<bool> DatabaseWorkerPool<T>::CommitTransactionAsync(SQLTransaction<T> transaction)
+{
+#ifdef TRINITY_DEBUG
+    //! Only analyze transaction weaknesses in Debug mode.
+    //! Ideally we catch the faults in Debug mode and then correct them,
+    //! so there's no need to waste these CPU cycles in Release mode.
+    switch (transaction->GetSize())
+    {
+        case 0:
+            TC_LOG_DEBUG("sql.driver", "Transaction contains 0 queries. Not executing.");
+            break;
+        case 1:
+            TC_LOG_DEBUG("sql.driver", "Warning: Transaction only holds 1 query, consider removing Transaction context in code.");
+            break;
+        default:
+            break;
+    }
+#endif // TRINITY_DEBUG
+
+    return boost::asio::post(_ioContext->get_executor(), Trinity::Asio::use_coro([this, transaction, tracker = QueueSizeTracker(this)]
+    {
+        T* conn = GetAsyncConnectionForCurrentThread();
+        return TransactionTask::Execute(conn, transaction);
+    }));
 }
 
 template <class T>

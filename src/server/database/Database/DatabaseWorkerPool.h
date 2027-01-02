@@ -19,6 +19,7 @@
 #define _DATABASEWORKERPOOL_H
 
 #include "AsioHacksFwd.h"
+#include "Coro/CoroutineFwd.h"
 #include "Define.h"
 #include "DatabaseEnvFwd.h"
 #include "StringFormat.h"
@@ -160,6 +161,13 @@ class DatabaseWorkerPool
         //! Any prepared statements added to this holder need to be prepared with the CONNECTION_ASYNC flag.
         SQLQueryHolderCallback DelayQueryHolder(std::shared_ptr<SQLQueryHolder<T>> holder);
 
+        //! Enqueues a query in string format that will resume the current coroutine when QueryResult is ready.
+        Trinity::Coro::Awaitable<QueryResult> QueryAsync(std::string&& sql);
+
+        //! Enqueues a query in prepared format that will resume the current coroutine when PreparedQueryResult is ready.
+        //! Statement must be prepared with CONNECTION_ASYNC flag.
+        Trinity::Coro::Awaitable<PreparedQueryResult> QueryAsync(PreparedStatement<T>* stmt);
+
         /**
             Transaction context methods.
         */
@@ -174,6 +182,10 @@ class DatabaseWorkerPool
         //! Enqueues a collection of one-way SQL operations (can be both adhoc and prepared). The order in which these operations
         //! were appended to the transaction will be respected during execution.
         TransactionCallback AsyncCommitTransaction(SQLTransaction<T> transaction);
+
+        //! Enqueues a collection of one-way SQL operations (can be both adhoc and prepared). The order in which these operations
+        //! were appended to the transaction will be respected during execution.
+        Trinity::Coro::Awaitable<bool> CommitTransactionAsync(SQLTransaction<T> transaction);
 
         //! Directly executes a collection of one-way SQL operations (can be both adhoc and prepared). The order in which these operations
         //! were appended to the transaction will be respected during execution.
